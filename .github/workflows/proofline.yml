@@ -1,0 +1,71 @@
+# Runs after "Tests" finishes on a pull request, in this repository's own
+# context, and reads Proofline's review with `proofline ci review`.
+#
+# It signs in with the job's GitHub OIDC token (`id-token: write`), so no
+# Proofline secret is stored here.
+#
+# Two jobs run the same command on the same event:
+#   released: the published CLI 0.26.7, which uses GITHUB_SHA (the default
+#             branch's head on workflow_run)
+#   patched:  the CLI built from Kavinnandha/cli at the fix commit, which uses
+#             workflow_run.head_sha (the pull request's head)
+#
+# GitHub only runs a workflow_run workflow from the default branch, so this
+# file has to be on main before the pull request is opened.
+name: Proofline
+
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROOFLINE_VERSION: "0.26.7"
+  FIX_REPOSITORY: Kavinnandha/cli
+  FIX_COMMIT: 403f8bad8ccf529b363b029452f79b5300095bf3
+
+jobs:
+  released:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Commits on this event
+        run: |
+          echo "GITHUB_SHA (default branch head):    $GITHUB_SHA"
+          echo "workflow_run.head_sha (PR head):     ${{ github.event.workflow_run.head_sha }}"
+          echo "workflow_run.id:                     ${{ github.event.workflow_run.id }}"
+      - name: Install proofline ${{ env.PROOFLINE_VERSION }}
+        run: |
+          curl -fsSL https://proofline.sh/cli | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: proofline --version
+      - name: proofline ci review
+        run: proofline ci review --repo "${{ github.repository }}" --timeout 5
+
+  patched:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Commits on this event
+        run: |
+          echo "GITHUB_SHA (default branch head):    $GITHUB_SHA"
+          echo "workflow_run.head_sha (PR head):     ${{ github.event.workflow_run.head_sha }}"
+          echo "workflow_run.id:                     ${{ github.event.workflow_run.id }}"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.FIX_REPOSITORY }}
+          ref: ${{ env.FIX_COMMIT }}
+          path: proofline-cli
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: proofline-cli
+      - name: Build proofline at ${{ env.FIX_COMMIT }}
+        working-directory: proofline-cli
+        run: |
+          cargo build --release --locked
+          echo "$PWD/target/release" >> "$GITHUB_PATH"
+      - run: proofline --version
+      - name: proofline ci review
+        run: proofline ci review --repo "${{ github.repository }}" --timeout 5
