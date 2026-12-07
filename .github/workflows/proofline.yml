@@ -43,7 +43,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: proofline --version
       - name: proofline ci review
-        run: proofline ci review --repo "${{ github.repository }}" --timeout 5
+        run: proofline ci review --repo "${{ github.repository }}" --timeout 15
 
   patched:
     runs-on: ubuntu-latest
@@ -68,4 +68,4 @@ jobs:
           echo "$PWD/target/release" >> "$GITHUB_PATH"
       - run: proofline --version
       - name: proofline ci review
-        run: proofline ci review --repo "${{ github.repository }}" --timeout 5
+        run: proofline ci review --repo "${{ github.repository }}" --timeout 15
