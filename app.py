@@ -1,4 +1,5 @@
 def total(prices):
+    """Sum the charges in prices; refunds (negative prices) are settled separately."""
     return sum(price for price in prices if price > 0)
 
 
