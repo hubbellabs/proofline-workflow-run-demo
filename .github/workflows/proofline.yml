@@ -5,7 +5,7 @@
 # Proofline secret is stored here.
 #
 # Two jobs run the same command on the same event:
-#   released: the published CLI 0.26.7, which uses GITHUB_SHA (the default
+#   released: the published CLI 0.26.6 (latest release), which uses GITHUB_SHA (the default
 #             branch's head on workflow_run)
 #   patched:  the CLI built from Kavinnandha/cli at the fix commit, which uses
 #             workflow_run.head_sha (the pull request's head)
@@ -24,7 +24,7 @@ permissions:
   id-token: write
 
 env:
-  PROOFLINE_VERSION: "0.26.7"
+  PROOFLINE_VERSION: "0.26.6"
   FIX_REPOSITORY: Kavinnandha/cli
   FIX_COMMIT: 403f8bad8ccf529b363b029452f79b5300095bf3
 
@@ -43,7 +43,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: proofline --version
       - name: proofline ci review
-        run: proofline ci review --repo "${{ github.repository }}" --timeout 5
+        run: proofline ci review --repo "${{ github.repository }}" --timeout 15
 
   patched:
     runs-on: ubuntu-latest
@@ -68,4 +68,4 @@ jobs:
           echo "$PWD/target/release" >> "$GITHUB_PATH"
       - run: proofline --version
       - name: proofline ci review
-        run: proofline ci review --repo "${{ github.repository }}" --timeout 5
+        run: proofline ci review --repo "${{ github.repository }}" --timeout 15
