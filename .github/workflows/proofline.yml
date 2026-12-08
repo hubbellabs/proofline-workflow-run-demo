@@ -1,8 +1,9 @@
 # Runs after "Tests" finishes on a pull request, in this repository's own
 # context, and reads Proofline's review with `proofline ci review`.
 #
-# It signs in with the job's GitHub OIDC token (`id-token: write`), so no
-# Proofline secret is stored here.
+# It signs in with the PROOFLINE_TOKEN secret (and PROOFLINE_ORGANIZATION_ID)
+# when the repository has them, and with the job's GitHub OIDC token
+# (`id-token: write`) otherwise. Either way it picks the commit the same way.
 #
 # Two jobs run the same command on the same event:
 #   released: the published CLI 0.26.6 (latest release), which uses GITHUB_SHA (the default
@@ -43,7 +44,12 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: proofline --version
       - name: proofline ci review
-        run: proofline ci review --repo "${{ github.repository }}" --timeout 15
+        env:
+          PROOFLINE_TOKEN: ${{ secrets.PROOFLINE_TOKEN }}
+          ORGANIZATION_ID: ${{ secrets.PROOFLINE_ORGANIZATION_ID }}
+        run: |
+          if [ -n "$PROOFLINE_TOKEN" ]; then echo "sign-in: PROOFLINE_TOKEN"; else echo "sign-in: GitHub OIDC"; fi
+          proofline ci review --repo "${{ github.repository }}" --timeout 15 ${ORGANIZATION_ID:+--org "$ORGANIZATION_ID"}
 
   patched:
     runs-on: ubuntu-latest
@@ -68,4 +74,9 @@ jobs:
           echo "$PWD/target/release" >> "$GITHUB_PATH"
       - run: proofline --version
       - name: proofline ci review
-        run: proofline ci review --repo "${{ github.repository }}" --timeout 15
+        env:
+          PROOFLINE_TOKEN: ${{ secrets.PROOFLINE_TOKEN }}
+          ORGANIZATION_ID: ${{ secrets.PROOFLINE_ORGANIZATION_ID }}
+        run: |
+          if [ -n "$PROOFLINE_TOKEN" ]; then echo "sign-in: PROOFLINE_TOKEN"; else echo "sign-in: GitHub OIDC"; fi
+          proofline ci review --repo "${{ github.repository }}" --timeout 15 ${ORGANIZATION_ID:+--org "$ORGANIZATION_ID"}
