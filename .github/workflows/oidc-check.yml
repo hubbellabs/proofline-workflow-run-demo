@@ -1,0 +1,30 @@
+# Diagnostic: does Proofline's OIDC sign-in accept this repository on a
+# pull_request job? Same CLI and command as the workflow_run jobs in
+# proofline.yml, on a different event.
+name: OIDC check
+
+on: pull_request
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROOFLINE_VERSION: "0.26.6"
+
+jobs:
+  ci-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Commits on this event
+        run: |
+          echo "GITHUB_SHA (merge ref):      $GITHUB_SHA"
+          echo "pull_request.head.sha:       ${{ github.event.pull_request.head.sha }}"
+          echo "actor / triggering_actor:    ${{ github.actor }} / ${{ github.triggering_actor }}"
+      - name: Install proofline ${{ env.PROOFLINE_VERSION }}
+        run: |
+          curl -fsSL https://proofline.sh/cli | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: proofline --version
+      - name: proofline ci review
+        run: proofline ci review --repo "${{ github.repository }}" --timeout 15
