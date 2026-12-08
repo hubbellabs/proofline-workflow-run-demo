@@ -27,7 +27,7 @@ permissions:
 env:
   PROOFLINE_VERSION: "0.26.6"
   FIX_REPOSITORY: Kavinnandha/cli
-  FIX_COMMIT: 403f8bad8ccf529b363b029452f79b5300095bf3
+  FIX_COMMIT: c85211cbff18417ee5975e8d97e1e3993e71d3b3
 
 jobs:
   released:
